@@ -7,5 +7,6 @@ description: Weekly review and next week's plan
 3. Give a short summary: 3–5 points.
 4. Move the week to `plan/archive/YYYY-Www.md`.
 5. Build next week from `plan/macrocycle.md`, adjusted for the summary, and write it to `plan/current-week.md`. Content comes from `library/workouts.md`, without repeating the last 2–3 weeks.
-6. Before finalizing, ask whether next week has any day restrictions.
-7. After confirmation, offer to send the workouts to the intervals.icu calendar (`plan/push/`).
+6. Send the drafted week to the `plan-reviewer` agent (inline). Apply its fixes before showing the week.
+7. Before finalizing, ask whether next week has any day restrictions.
+8. After confirmation, offer to send the workouts to the intervals.icu calendar (`plan/push/`).

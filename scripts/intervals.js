@@ -7,6 +7,7 @@
 //   node scripts/intervals.js wellness [days=14]
 //   node scripts/intervals.js events [daysAhead=7]
 //   node scripts/intervals.js push <file.json>
+//   node scripts/intervals.js summary [days=90]   (compact history for /setup)
 //
 // push file: a single event or an array of events, e.g.
 // { "category": "WORKOUT", "type": "Run", "start_date_local": "2026-11-28T00:00:00",
@@ -71,6 +72,52 @@ const commands = {
   async events(daysAhead = 7) {
     const list = await api(`${athlete}/events?oldest=${day(0)}&newest=${day(Number(daysAhead))}`);
     return list.map((e) => pick(e, ["id", "start_date_local", "category", "type", "name", "description"]));
+  },
+
+  // Compact history: weekly running volume, longest and fastest runs, wellness baseline.
+  async summary(days = 90) {
+    const [acts, well] = await Promise.all([
+      api(`${athlete}/activities?oldest=${day(-days)}&newest=${day(0)}`),
+      api(`${athlete}/wellness?oldest=${day(-28)}&newest=${day(0)}`),
+    ]);
+    const runs = acts.filter((a) => /run/i.test(a.type || "") && a.distance > 0 && a.moving_time > 0);
+    const pace = (a) => a.moving_time / (a.distance / 1000);
+    const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+    const km = (m) => Math.round(m / 100) / 10;
+    const run = (a) => ({ date: a.start_date_local?.slice(0, 10), km: km(a.distance), pace: mmss(pace(a)) + "/km", hr: a.average_heartrate });
+    const monday = (iso) => {
+      const d = new Date(iso.slice(0, 10) + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+      return d.toISOString().slice(0, 10);
+    };
+    const weeks = {};
+    for (const a of runs) {
+      const w = (weeks[monday(a.start_date_local)] ??= { runs: 0, km: 0 });
+      w.runs++;
+      w.km = Math.round((w.km + a.distance / 1000) * 10) / 10;
+    }
+    const fastest = (minKm) => {
+      const r = runs.filter((a) => a.distance >= minKm * 1000).sort((x, y) => pace(x) - pace(y))[0];
+      return r ? run(r) : null;
+    };
+    const avg = (key, f = (v) => v) => {
+      const v = well.map((w) => w[key]).filter((x) => x != null);
+      return v.length ? Math.round(f(v.reduce((s, x) => s + x, 0) / v.length) * 10) / 10 : null;
+    };
+    const types = {};
+    for (const a of acts) types[a.type] = (types[a.type] || 0) + 1;
+    return {
+      period_days: Number(days),
+      activities_by_type: types,
+      running: {
+        runs: runs.length,
+        weekly_km: weeks,
+        longest: runs.length ? run(runs.reduce((x, y) => (y.distance > x.distance ? y : x))) : null,
+        fastest_avg_pace: { "1km+": fastest(1), "5km+": fastest(5), "10km+": fastest(10) },
+        note: "Fastest = best average pace of a whole run, not a best effort within a run.",
+      },
+      wellness_28d_avg: { hrv: avg("hrv"), restingHR: avg("restingHR"), sleep_h: avg("sleepSecs", (s) => s / 3600) },
+    };
   },
 
   async push(file) {

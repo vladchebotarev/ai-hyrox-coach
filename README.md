@@ -26,23 +26,25 @@ There is no app and no server: the "coach" is the set of rules in `CLAUDE.md`, a
 
 1. Click **Use this template** on GitHub and create your own repository. Make it **private**: it will hold your health and training data.
 2. Clone it and open it in Claude Code (or start a Claude Code session on it from the web or the mobile app).
-3. Run `/setup`. The coach asks about your race, schedule, equipment, running, stations, injuries and preferences, then writes your profile, macrocycle and first week.
-4. Optional, connect intervals.icu:
+3. Optional, connect intervals.icu:
    - In intervals.icu, connect Garmin (Settings → Connections) and enable syncing of activities, wellness and "Upload planned workouts".
    - Locally: `cp .env.example .env` and paste the API key from Settings → Developer Settings.
    - In Claude Code on the web: add `INTERVALS_API_KEY` to the cloud environment's settings instead of the repository.
-   - Check: `npm run wellness -- 7`
+   - Check: `npm run summary -- 30`
+4. Optional: put old training plans, race results, watch screenshots or physio notes into `documents/`.
+5. Run `/setup`. The coach reads your intervals.icu history and `documents/`, asks only about what is missing (race, schedule, equipment, stations, injuries, preferences), then writes your profile, macrocycle and first week. A separate reviewer agent checks the week before you see it. Re-run `/setup` any time to update the profile.
 
 ## Commands
 
 | Command | When |
 |---|---|
-| `/setup` | Once, at the start: profile, macrocycle, first week |
+| `/setup` | At the start, or again later to update: profile, macrocycle, first week |
 | `/checkin` | Before training: readiness → today's workout |
 | `/log` | After training: record what you did |
 | `/adjust` | Missed, moved, got sick, plans changed |
 | `/weekly-review` | End of the week: summary + next week |
 | `/page` | Build and publish the page for a workout |
+| `/reset` | Delete personal data: `plan`, `log` or `all` |
 
 ## Project layout
 
@@ -50,6 +52,9 @@ There is no app and no server: the "coach" is the set of rules in `CLAUDE.md`, a
 |---|---|
 | `CLAUDE.md` | The coach: rules for planning, readiness, pain, progression, variety |
 | `.claude/commands/` | Slash commands |
+| `.claude/agents/` | `plan-reviewer`: checks each drafted week against the rules |
+| `.claude/settings.json` | Permissions: coach scripts run without prompts; `.env` cannot be read, data-upload commands are blocked |
+| `documents/` | Optional material for `/setup` |
 | `templates/` | Blank personal files used by `/setup` |
 | `athlete/profile.md` | Your profile (created by `/setup`) |
 | `plan/` | Macrocycle, current week, archive, workouts to push |
@@ -61,7 +66,7 @@ There is no app and no server: the "coach" is the set of rules in `CLAUDE.md`, a
 
 ## Getting updates
 
-Your personal files (`athlete/`, `plan/`, `log/`, `benchmarks.md`, `coach.json`) do not exist in this template, so pulling updates does not touch them:
+Your personal files (`athlete/`, `plan/`, `log/`, `benchmarks.md`, `coach.json`, your files in `documents/`) do not exist in this template, so pulling updates does not touch them:
 
 ```bash
 git remote add upstream https://github.com/vladchebotarev/ai-hyrox-coach.git

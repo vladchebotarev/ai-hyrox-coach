@@ -13,6 +13,7 @@
     "wellness": "node scripts/intervals.js wellness",
     "events": "node scripts/intervals.js events",
     "push": "node scripts/intervals.js push",
+    "summary": "node scripts/intervals.js summary",
     "page": "node scripts/page.js",
     "shot": "node scripts/shot.js"
   }
