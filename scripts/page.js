@@ -53,15 +53,15 @@ const search = 'Interactive gym workout card: a stopwatch with round laps, a res
 
 const dayOut = { date, rounds: day.rounds || 0, log: day.log, result: day.result || {}, sections };
 const html = tpl
-  .replace('{{TITLE}}', esc(day.title))
-  .replace('{{SEARCH}}', esc(search))
-  .replace('{{SUB}}', esc(day.sub))
-  .replace('{{H1}}', esc(day.h1))
-  .replace('{{LEAD}}', esc(day.lead))
-  .replace('{{LAP}}', esc(day.lap || (day.rounds ? 'Round done' : 'Split')))
-  .replace('{{RPE}}', esc(day.result?.rpe || 'RPE'))
-  .replace('/*DAY*/null', js(dayOut))
-  .replace('/*EX*/null', js(EX));
+  .replace('{{TITLE}}', () => esc(day.title))
+  .replace('{{SEARCH}}', () => esc(search))
+  .replace('{{SUB}}', () => esc(day.sub))
+  .replace('{{H1}}', () => esc(day.h1))
+  .replace('{{LEAD}}', () => esc(day.lead))
+  .replace('{{LAP}}', () => esc(day.lap || (day.rounds ? 'Round done' : 'Split')))
+  .replace('{{RPE}}', () => esc(day.result?.rpe || 'RPE'))
+  .replace('/*DAY*/null', () => js(dayOut))
+  .replace('/*EX*/null', () => js(EX));
 if (/\{\{[A-Z]+\}\}|\/\*(DAY|EX)\*\/null/.test(html)) fail('The template still has unfilled placeholders');
 
 const outPath = join(root, 'workouts', `${date}.html`);

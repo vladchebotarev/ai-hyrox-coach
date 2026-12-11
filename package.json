@@ -15,6 +15,7 @@
     "push": "node scripts/intervals.js push",
     "summary": "node scripts/intervals.js summary",
     "page": "node scripts/page.js",
-    "shot": "node scripts/shot.js"
+    "shot": "node scripts/shot.js",
+    "report": "node scripts/report.js"
   }
 }

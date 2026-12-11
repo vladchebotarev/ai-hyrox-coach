@@ -15,6 +15,8 @@ There is no app and no server: the "coach" is the set of rules in `CLAUDE.md`, a
 - **Variety.** Workout content comes from a library and rotates, so the purpose stays the same and the sessions do not.
 - **Training log.** Station weights, splits, RPE and how it felt: what the watch does not record.
 - **Workout pages.** A stopwatch with round laps, rest timer, technique cues, a movement diagram per exercise, and a result block to copy into the log.
+- **Progress report.** A dashboard page with running volume against the plan, recovery trends against your baseline, key-session adherence, time lost per race segment and benchmarks.
+- **Race preparation.** Gap analysis against your goal time, a race plan with target splits and station strategies, and recalibration after every simulation.
 - **Calendar push.** Structured workouts can be sent to intervals.icu and from there to your watch.
 
 ## Requirements
@@ -47,6 +49,10 @@ There is no app and no server: the "coach" is the set of rules in `CLAUDE.md`, a
 | `/adjust` | Missed, moved, got sick, plans changed |
 | `/weekly-review` | End of the week: summary + next week |
 | `/page` | Build and publish the page for a workout |
+| `/report` | Progress dashboard: running volume vs plan, HRV / resting HR / sleep vs baseline, key sessions, time lost, benchmarks |
+| `/gaps` | Where you lose the most time against your goal, and the top 3 training priorities |
+| `/race-prep` | Race or simulation plan: target splits, station strategies, race week, race day, kit |
+| `/race-result` | Record a race or simulation and recalibrate the plan |
 | `/reset` | Delete personal data: `plan`, `log` or `all` |
 
 ## Project layout
@@ -65,11 +71,12 @@ There is no app and no server: the "coach" is the set of rules in `CLAUDE.md`, a
 | `benchmarks.md` | Tests and records (created by `/setup`) |
 | `library/` | Workout and exercise libraries |
 | `workouts/` | Page template, the day's data and built pages |
-| `scripts/` | intervals.icu client, page builder, screenshot check |
+| `reports/` | Progress report template and the built report |
+| `scripts/` | intervals.icu client, page and report builders, screenshot check |
 
 ## Getting updates
 
-Your personal files (`athlete/`, `plan/`, `log/`, `benchmarks.md`, `coach.json`, your files in `documents/`) do not exist in this template, so pulling updates does not touch them:
+Your personal files (`athlete/`, `plan/`, `log/`, `benchmarks.md`, `coach.json`, `reports/progress.*`, your files in `documents/`) do not exist in this template, so pulling updates does not touch them:
 
 ```bash
 git remote add upstream https://github.com/vladchebotarev/ai-hyrox-coach.git

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{SEARCH}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@600;700&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: the coach's progress sheet, read on a phone between sessions
+   IDEA the same paper + cast-iron board as the workout page, now as a training dashboard
+   PICTURE stat tiles on top; one chart per question (volume, recovery, sleep, time lost); tables behind each chart
+   COLOUR paper surface, graphite text, one signal-orange series; plan and baselines in quiet gray
+   TYPE Fira Sans Condensed (numbers, headings) + Fira Sans (text)
+   LAYOUT header, tile strip, chart cards in a grid that collapses to one column on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#121315);--ink:light-dark(#16181b,#ecebe6);--mute:light-dark(#5d6064,#a4a7ab);--line:light-dark(#e6e4dd,#2c2f33);--card:light-dark(#ffffff,#1a1c1f);--s1:light-dark(#e8501a,#f25f22);--ref:light-dark(#5d6064,#a4a7ab);--grid:light-dark(#ebe9e3,#26292d);--good:light-dark(#1e7a34,#4cc06a);--warn:light-dark(#9a5b00,#e0a33a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Fira Sans Condensed","Arial Narrow",sans-serif}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0}
+.sub{color:var(--mute);margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:20px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile .lb{color:var(--mute);font-size:14px;margin:0}
+.tile .num{font-size:40px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;margin:2px 0}
+.tile .dt{font-size:14px;margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start;position:relative}
+.card .sub{font-size:14.5px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--s1)}
+.legend i.dash{height:0;width:16px;border-radius:0;background:none;border-top:2px dashed var(--ref)}
+.legend i.tick{height:3px;width:16px;border-radius:2px;background:var(--ink)}
+.chart{width:100%;height:240px;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.chart text{font:12px "Fira Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .lbl{fill:var(--ink);font-weight:600}
+.gl{stroke:var(--grid);stroke-width:1}
+.chart .rl{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.ref{stroke:var(--ref);stroke-width:1.5;stroke-dasharray:6 4;fill:none}
+.bar{fill:var(--s1)}
+.bar.hi{opacity:.75}
+.pl{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.ln{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dot{fill:var(--s1);stroke:var(--card);stroke-width:2}
+.xh{stroke:var(--mute);stroke-width:1}
+.hit{fill:transparent;cursor:default}
+.hit:focus{outline:none}
+.hit:focus-visible{outline:2px solid var(--s1)}
+.tt{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;box-shadow:0 4px 16px rgb(0 0 0 / .12);display:none;z-index:2;min-width:120px}
+.tt b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.tt .k{display:flex;align-items:center;gap:6px;color:var(--mute)}
+.tt .k i{width:12px;height:0;border-top:2px solid var(--s1)}
+.tt .k i.p{border-top:3px solid var(--ink)}
+.tt .k i.r{border-top:2px dashed var(--ref)}
+details{font-size:14.5px}
+summary{cursor:pointer;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right}
+.notes{margin:0;padding-left:1.1em}
+.notes li{margin:4px 0}
+.ft{color:var(--mute);font-size:14px}
+.st{display:inline-flex;align-items:center;gap:4px;font-weight:600;margin-left:6px}
+.st.good{color:var(--good)}
+.st.warn{color:var(--warn)}
+.empty{color:var(--mute);font-size:14.5px;margin:0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p class="sub">{{SUB}}</p>
+<h1>{{TITLE}}</h1>
+<p class="sub" id="meta"></p>
+<div class="tiles" id="tiles"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap grid" id="cards"></div></main>
+
+<footer class="band"><div class="wrap">
+<p class="ft" id="src"></p>
+</div></footer>
+
+<script>
+{
+const R=/*REPORT*/null;
+const $=id=>document.getElementById(id);
+const el=(tag,attrs={},text)=>{const e=document.createElementNS(tag==='div'||tag==='p'||tag==='b'||tag==='span'||tag==='i'?'http://www.w3.org/1999/xhtml':'http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e};
+const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const fmtD=d=>new Date(d+'T00:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'});
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+const r1=v=>v==null?'—':(Math.round(v*10)/10).toString();
+const mmss=s=>{if(s==null)return '—';const a=Math.abs(Math.round(s)),m=Math.floor(a/60),x=String(a%60).padStart(2,'0');return (s<0?'−':'')+m+':'+x};
+
+/* ---------- header ---------- */
+const race=R.race;
+if(race){const days=Math.ceil((Date.parse(race.date+'T00:00:00Z')-Date.parse(R.generated+'T00:00:00Z'))/864e5);$('meta').textContent=`${race.name} · ${fmtD(race.date)}${race.goal?' · goal '+race.goal:''}${days>=0?' · '+Math.ceil(days/7)+' weeks to go':''}`}
+$('src').textContent=`Generated ${fmtD(R.generated)} from ${R.source}. Every chart has its numbers in a table under "Show data".`;
+
+/* ---------- tiles ---------- */
+const W=R.weeks, past=W.filter(w=>w.start<=R.generated);
+const cur=past[past.length-1], last4=past.slice(-4);
+const aP=last4.reduce((s,w)=>s+(w.a_planned||0),0), aD=last4.reduce((s,w)=>s+(w.a_done||0),0);
+const well=R.wellness, base=well.slice(-28), last7=well.slice(-7);
+const hrvB=avg(base.map(w=>w.hrv)), hrv7=avg(last7.map(w=>w.hrv)), rhrB=avg(base.map(w=>w.rhr)), rhr7=avg(last7.map(w=>w.rhr));
+const tiles=[];
+if(cur&&cur.actual_km!=null)tiles.push(['Running this week',r1(cur.actual_km)+' km',cur.plan_km!=null?`plan ${r1(cur.plan_km)} km`:'']);
+if(aP)tiles.push(['Key sessions, last 4 weeks',`${aD}/${aP}`,`${Math.round(aD/aP*100)}% done`]);
+if(hrv7!=null&&hrvB!=null)tiles.push(['HRV, 7-day average',r1(hrv7),`baseline ${r1(hrvB)} (28 days)`]);
+if(rhr7!=null&&rhrB!=null)tiles.push(['Resting HR, 7-day average',r1(rhr7),`baseline ${r1(rhrB)} (28 days)`]);
+for(const t of R.tiles)tiles.push([t.label,t.value,t.detail||'']);
+for(const [lb,v,dt] of tiles){const d=h('div','tile');d.append(h('p','lb',lb),h('p','num',v),h('p','dt',dt));$('tiles').append(d)}
+
+/* ---------- chart helpers ---------- */
+function card(title,sub,legend){
+ const c=h('section','card');c.append(h('h2',null,title));if(sub)c.append(h('p','sub',sub));
+ if(legend){const ul=h('ul','legend');for(const [cls,t] of legend){const li=h('li');li.append(h('i',cls),document.createTextNode(t));ul.append(li)}c.append(ul)}
+ const ch=h('div','chart'),tt=h('div','tt');c.append(ch,tt);$('cards').append(c);return {c,ch,tt};
+}
+function table(c,head,rows,num){
+ const d=h('details'),s=h('summary',null,'Show data'),t=h('table'),tr=h('tr');
+ head.forEach((x,i)=>{const th=h('th',num.includes(i)?'n':null,x);tr.append(th)});const th=h('thead');th.append(tr);t.append(th);
+ const tb=h('tbody');for(const r of rows){const tr=h('tr');r.forEach((x,i)=>tr.append(h('td',num.includes(i)?'n':null,x)));tb.append(tr)}t.append(tb);d.append(s,t);c.append(d);
+}
+function niceMax(v){if(!(v>0))return 1;const p=10**Math.floor(Math.log10(v)),n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+function ticks(lo,hi,n=4){const st=niceMax((hi-lo)/n);const a=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)a.push(Math.round(v*100)/100);return a}
+function showTT(box,tt,x,y,lines){
+ tt.replaceChildren();for(const [cls,val,name] of lines){const b=h('b',null,val),k=h('span','k');k.append(h('i',cls),document.createTextNode(name));tt.append(b,k)}
+ tt.style.display='block';const cw=box.clientWidth,tw=tt.offsetWidth;tt.style.left=Math.min(Math.max(x-tw/2,4),cw-tw-4)+'px';tt.style.top=(y-tt.offsetHeight-10)+'px';
+}
+const hideTT=tt=>{tt.style.display='none'};
+const M={t:22,r:34,b:28,l:40};
+
+/* columns: data [{x,label,v,plan?,tip}] ; opts {ref:{v,name}, unit} */
+function columns(box,data,opts){
+ const {ch,tt,c}=box;
+ const draw=()=>{
+  const w=ch.clientWidth,hgt=ch.clientHeight,iw=w-M.l-M.r,ih=hgt-M.t-M.b;
+  const mx=niceMax(Math.max(...data.map(d=>Math.max(d.v||0,d.plan||0)),opts.ref?opts.ref.v:0)*1.08);
+  const y=v=>M.t+ih-(v/mx)*ih,bw=iw/data.length,bt=Math.min(24,bw*.6);
+  const s=el('svg',{viewBox:`0 0 ${w} ${hgt}`,role:'img','aria-label':opts.aria});
+  for(const t of ticks(0,mx)){s.append(el('line',{class:'gl',x1:M.l,x2:M.l+iw,y1:y(t),y2:y(t)}),el('text',{x:M.l-6,y:y(t)+4,'text-anchor':'end'},t))}
+  const every=Math.ceil(data.length/Math.max(1,Math.floor(iw/56)));
+  data.forEach((d,i)=>{
+   const cx=M.l+bw*(i+.5);
+   if(d.v!=null&&d.v>0){const top=y(d.v),bh=Math.max(0,y(0)-top),r=Math.min(4,bh);s.append(el('path',{class:'bar','data-i':i,d:`M${cx-bt/2} ${y(0)}V${top+r}Q${cx-bt/2} ${top} ${cx-bt/2+r} ${top}H${cx+bt/2-r}Q${cx+bt/2} ${top} ${cx+bt/2} ${top+r}V${y(0)}Z`}))}
+   if(d.plan!=null)s.append(el('line',{class:'pl',x1:cx-bt/2-4,x2:cx+bt/2+4,y1:y(d.plan),y2:y(d.plan)}));
+   if(i%every===0)s.append(el('text',{x:cx,y:hgt-8,'text-anchor':'middle'},d.label));
+  });
+  if(opts.ref){const ry=y(opts.ref.v);s.append(el('line',{class:'ref',x1:M.l,x2:M.l+iw,y1:ry,y2:ry}),el('text',{class:'rl',x:M.l+4,y:ry-6},opts.ref.text||`${opts.ref.name} ${r1(opts.ref.v)}`))}
+  const lastI=data.map(d=>d.v!=null&&d.v>0).lastIndexOf(true);
+  if(lastI>=0){const d=data[lastI];s.append(el('text',{class:'lbl',x:M.l+bw*(lastI+.5),y:y(d.v)-6,'text-anchor':'middle'},r1(d.v)))}
+  data.forEach((d,i)=>{const hit=el('rect',{class:'hit',x:M.l+bw*i,y:M.t,width:bw,height:ih,tabindex:0,'aria-label':d.tip.map(x=>x[2]+' '+x[1]).join(', ')});
+   const on=()=>{s.querySelectorAll('.bar').forEach(b=>b.classList.toggle('hi',b.dataset.i==i));const top=d.v!=null?y(Math.max(d.v,d.plan||0)):y(d.plan||0);showTT(c,tt,ch.offsetLeft+M.l+bw*(i+.5),ch.offsetTop+top,d.tip)};
+   const off=()=>{s.querySelectorAll('.bar').forEach(b=>b.classList.remove('hi'));hideTT(tt)};
+   hit.addEventListener('pointerenter',on);hit.addEventListener('focus',on);hit.addEventListener('pointerleave',off);hit.addEventListener('blur',off);s.append(hit)});
+  ch.replaceChildren(s);
+ };
+ return draw;
+}
+
+/* line: data [{x,label,v}] ; opts {ref:{v,name}, unit, name} */
+function line(box,data,opts){
+ const {ch,tt,c}=box;const pts=data.filter(d=>d.v!=null);
+ const draw=()=>{
+  const w=ch.clientWidth,hgt=ch.clientHeight,iw=w-M.l-M.r,ih=hgt-M.t-M.b;
+  const vals=pts.map(d=>d.v).concat(opts.ref?[opts.ref.v]:[]),lo0=Math.min(...vals),hi0=Math.max(...vals),pad=Math.max((hi0-lo0)*.15,1);
+  const tk=ticks(lo0-pad,hi0+pad),lo=Math.min(tk[0],lo0-pad),hi=Math.max(tk[tk.length-1],hi0+pad);
+  const x=i=>M.l+(data.length<2?iw/2:i/(data.length-1)*iw),y=v=>M.t+ih-(v-lo)/(hi-lo)*ih;
+  const s=el('svg',{viewBox:`0 0 ${w} ${hgt}`,role:'img','aria-label':opts.aria});
+  for(const t of tk)if(t>=lo&&t<=hi)s.append(el('line',{class:'gl',x1:M.l,x2:M.l+iw,y1:y(t),y2:y(t)}),el('text',{x:M.l-6,y:y(t)+4,'text-anchor':'end'},t));
+  const every=Math.ceil(data.length/Math.max(1,Math.floor(iw/64)));
+  data.forEach((d,i)=>{if(i%every===0)s.append(el('text',{x:x(i),y:hgt-8,'text-anchor':'middle'},d.label))});
+  if(opts.ref){const ry=y(opts.ref.v);s.append(el('line',{class:'ref',x1:M.l,x2:M.l+iw,y1:ry,y2:ry}),el('text',{class:'rl',x:M.l+4,y:ry-6},opts.ref.text||`${opts.ref.name} ${r1(opts.ref.v)}`))}
+  let dpath='',pen=false;data.forEach((d,i)=>{if(d.v==null){pen=false;return}dpath+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(d.v).toFixed(1);pen=true});
+  s.append(el('path',{class:'ln',d:dpath}));
+  const li=data.map(d=>d.v!=null).lastIndexOf(true);
+  if(li>=0){s.append(el('circle',{class:'dot',cx:x(li),cy:y(data[li].v),r:4.5}),el('text',{class:'lbl',x:x(li)+8,y:y(data[li].v)-8},r1(data[li].v)))}
+  const xh=el('line',{class:'xh',y1:M.t,y2:M.t+ih,style:'display:none'}),dot=el('circle',{class:'dot',r:4.5,style:'display:none'});s.append(xh,dot);
+  const hit=el('rect',{class:'hit',x:M.l,y:M.t,width:iw,height:ih,tabindex:0,'aria-label':opts.aria+'. Use the left and right arrow keys to read values.'});
+  let cur=li;
+  const at=i=>{cur=Math.max(0,Math.min(data.length-1,i));const d=data[cur];xh.setAttribute('x1',x(cur));xh.setAttribute('x2',x(cur));xh.style.display='';
+   const lines=[['',d.v==null?'no data':r1(d.v)+(opts.unit||''),opts.name+', '+d.full]];if(opts.ref)lines.push(['r',r1(opts.ref.v)+(opts.unit||''),opts.ref.name]);
+   if(d.v!=null){dot.setAttribute('cx',x(cur));dot.setAttribute('cy',y(d.v));dot.style.display=''}else dot.style.display='none';
+   showTT(c,tt,ch.offsetLeft+x(cur),ch.offsetTop+(d.v!=null?y(d.v):M.t+ih/2),lines)};
+  const off=()=>{xh.style.display='none';dot.style.display='none';hideTT(tt)};
+  hit.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect(),px=(e.clientX-r.left)*(w/r.width);at(Math.round((px-M.l)/iw*(data.length-1)))});
+  hit.addEventListener('pointerleave',off);hit.addEventListener('blur',off);hit.addEventListener('focus',()=>at(cur));
+  hit.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){at(cur-1);e.preventDefault()}if(e.key==='ArrowRight'){at(cur+1);e.preventDefault()}});
+  s.append(hit);ch.replaceChildren(s);
+ };
+ return draw;
+}
+
+/* horizontal bars for time lost: data [{label,v(seconds),tip}] */
+function hbars(box,data){
+ const {ch,tt,c}=box;ch.style.height=(data.length*34+30)+'px';
+ const draw=()=>{
+  const w=ch.clientWidth,hgt=ch.clientHeight,lw=Math.min(150,w*.38),iw=w-lw-60,top=Math.max(...data.map(d=>Math.max(d.v,0)),1),maxT=Math.max(2,Math.min(4,Math.floor(iw/56))),stp=[15,30,60,120,300,600].find(t=>top/t<=maxT)||900,mx=Math.ceil(top*1.05/stp)*stp;
+  const x=v=>lw+Math.max(v,0)/mx*iw,s=el('svg',{viewBox:`0 0 ${w} ${hgt}`,role:'img','aria-label':'Time lost per race segment'});
+  for(let t=0;t<=mx;t+=stp)s.append(el('line',{class:'gl',x1:x(t),x2:x(t),y1:4,y2:hgt-22}),el('text',{x:x(t),y:hgt-6,'text-anchor':'middle'},mmss(t)));
+  data.forEach((d,i)=>{const yc=10+i*34+12,bh=18,len=x(d.v)-lw,r=Math.min(4,len);
+   s.append(el('text',{class:'lbl',x:lw-8,y:yc+4,'text-anchor':'end'},d.label));
+   if(len>0)s.append(el('path',{class:'bar','data-i':i,d:`M${lw} ${yc-bh/2}H${lw+len-r}Q${lw+len} ${yc-bh/2} ${lw+len} ${yc-bh/2+r}V${yc+bh/2-r}Q${lw+len} ${yc+bh/2} ${lw+len-r} ${yc+bh/2}H${lw}Z`}));
+   s.append(el('text',{x:x(d.v)+6,y:yc+4},d.v>0?'+'+mmss(d.v):'on target'));
+   const hit=el('rect',{class:'hit',x:0,y:yc-16,width:w,height:32,tabindex:0,'aria-label':d.tip.map(t=>t[2]+' '+t[1]).join(', ')});
+   const on=()=>{s.querySelectorAll('.bar').forEach(b=>b.classList.toggle('hi',b.dataset.i==i));showTT(c,tt,ch.offsetLeft+x(d.v),ch.offsetTop+yc-8,d.tip)},off=()=>{s.querySelectorAll('.bar').forEach(b=>b.classList.remove('hi'));hideTT(tt)};
+   hit.addEventListener('pointerenter',on);hit.addEventListener('focus',on);hit.addEventListener('pointerleave',off);hit.addEventListener('blur',off);s.append(hit)});
+  ch.replaceChildren(s);
+ };
+ return draw;
+}
+
+/* ---------- cards ---------- */
+const redraw=[];
+// 1. weekly running volume vs plan
+if(W.length){
+ const b=card('Weekly running volume','Kilometres run per week against the plan from the macrocycle.',[['','Actual, km'],['tick','Plan, km']]);
+ const data=W.map(w=>({label:w.n!=null?'W'+w.n:fmtD(w.start),v:w.actual_km,plan:w.plan_km,tip:[['',w.actual_km==null?'—':r1(w.actual_km)+' km','Actual'],['p',w.plan_km==null?'—':r1(w.plan_km)+' km','Plan'],['','',`${w.n!=null?'Week '+w.n+', ':''}${fmtD(w.start)}${w.phase?', '+w.phase:''}`]].filter(t=>t[1]!==''||t[2])}));
+ redraw.push(columns(b,data,{aria:'Weekly running volume, actual against plan'}));
+ table(b.c,['Week','Starts','Phase','Plan, km','Actual, km','Key sessions'],W.map(w=>[w.n??'',fmtD(w.start),w.phase,r1(w.plan_km),r1(w.actual_km),w.a_planned!=null?`${w.a_done??0}/${w.a_planned}`:'—']),[3,4,5]);
+}
+// 2–4. wellness
+const wd=R.wellness;
+const wellCard=(key,title,sub,unit,name)=>{
+ if(!wd.some(w=>w[key]!=null))return;
+ const b=card(title,sub);const ref=avg(wd.slice(-28).map(w=>w[key]));
+ redraw.push(line(b,wd.map(w=>({label:fmtD(w.d),full:fmtD(w.d),v:w[key]})),{aria:title,unit,name,ref:ref!=null?{v:Math.round(ref*10)/10,name:'28-day baseline'}:null}));
+ table(b.c,['Date',name],wd.map(w=>[fmtD(w.d),w[key]==null?'—':r1(w[key])]),[1]);
+};
+wellCard('hrv','HRV','Overnight HRV. Several days clearly below the baseline is a reason to lighten hard sessions.','','HRV');
+wellCard('rhr','Resting heart rate','Clearly above the baseline for several days is a reason to lighten hard sessions.',' bpm','Resting HR');
+if(wd.some(w=>w.sleep!=null)){
+ const b=card('Sleep','Hours per night. Under 6 hours, the next hard session gets lighter.');
+ const data=wd.map(w=>({label:fmtD(w.d),v:w.sleep,tip:[['',w.sleep==null?'—':r1(w.sleep)+' h','Sleep, '+fmtD(w.d)]]}));
+ redraw.push(columns(b,data,{aria:'Sleep hours per night',ref:{v:6,text:'6 h'}}));
+ table(b.c,['Date','Sleep, h'],wd.map(w=>[fmtD(w.d),r1(w.sleep)]),[1]);
+}
+// 5. time lost per segment
+if(R.gaps.length){
+ const g=[...R.gaps].sort((a,b)=>(b.lost_s||0)-(a.lost_s||0));
+ const b=card('Time lost against the goal','Current estimate minus target split, per race segment (from /gaps).');
+ redraw.push(hbars(b,g.map(x=>({label:x.segment,v:x.lost_s||0,tip:[['',x.lost_s>0?'+'+mmss(x.lost_s):'on target',x.segment],['r',x.target||'—','Target'],['p',x.current||'—','Current estimate'],['','',x.confidence?'Confidence: '+x.confidence:'']].filter(t=>t[1]!==''||t[2])}))));
+ table(b.c,['Segment','Target','Current','Lost','Confidence'],g.map(x=>[x.segment,x.target||'—',x.current||'—',x.lost_s>0?'+'+mmss(x.lost_s):'0:00',x.confidence||'—']),[1,2,3]);
+}
+// 6. benchmarks
+if(R.benchmarks.length){
+ const c=h('section','card');c.append(h('h2',null,'Benchmarks'));
+ const t=h('table'),tr=h('tr');['Test','Result','Previous','Date'].forEach((x,i)=>tr.append(h('th',i===1||i===2?'n':null,x)));const th=h('thead');th.append(tr);t.append(th);
+ const tb=h('tbody');for(const x of R.benchmarks){const r=h('tr');r.append(h('td',null,x.name));const td=h('td','n',x.value||'—');if(x.trend){const s=h('span','st '+(x.trend==='better'?'good':'warn'),x.trend==='better'?' ▲ better':' ▼ worse');td.append(s)}r.append(td,h('td','n',x.previous||'—'),h('td',null,x.date?fmtD(x.date):'—'));tb.append(r)}
+ t.append(tb);c.append(t);$('cards').append(c);
+}
+// 7. notes
+if(R.notes.length){const c=h('section','card');c.append(h('h2',null,'Coach notes'));const ul=h('ul','notes');for(const n of R.notes)ul.append(h('li',null,n));c.append(ul);$('cards').append(c)}
+if(!$('cards').children.length)$('cards').append(h('p','empty','No data yet.'));
+
+let rt;const all=()=>redraw.forEach(f=>f());requestAnimationFrame(all);
+new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(all,80)}).observe($('cards'));
+}
+</script>
+</body>
+</html>
