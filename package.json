@@ -1,0 +1,19 @@
+{
+  "name": "ai-hyrox-coach",
+  "version": "0.1.0",
+  "description": "An AI Hyrox coach for Claude Code: adaptive plan, training log, Garmin data via intervals.icu, and workout pages with a stopwatch and exercise diagrams.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "activities": "node scripts/intervals.js activities",
+    "wellness": "node scripts/intervals.js wellness",
+    "events": "node scripts/intervals.js events",
+    "push": "node scripts/intervals.js push",
+    "page": "node scripts/page.js",
+    "shot": "node scripts/shot.js"
+  }
+}

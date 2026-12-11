@@ -1,0 +1,82 @@
+# AI Hyrox Coach
+
+A personal Hyrox coach that runs inside [Claude Code](https://claude.com/claude-code). It keeps your training plan in plain Markdown files, adapts it to your readiness, missed sessions and progress, reads your Garmin data through [intervals.icu](https://intervals.icu), and turns each workout into a phone-friendly page with a stopwatch and animated exercise diagrams.
+
+There is no app and no server: the "coach" is the set of rules in `CLAUDE.md`, a few slash commands, and your own files in a Git repository.
+
+## What it does
+
+- **Adaptive plan.** A macrocycle back from race day (base → build → specific → taper) and a weekly plan with A/B/C priorities. Missed a key session? It gets moved without stacking two hard days.
+- **Readiness.** Compares HRV, sleep and resting HR with your own baseline, plus a quick 1–5 check-in, and lightens or swaps sessions.
+- **Health restrictions.** Injuries, problem shoes and pain are taken into account in every workout. The coach does not diagnose; it tells you to see a professional when pain is sharp or persistent.
+- **Variety.** Workout content comes from a library and rotates, so the purpose stays the same and the sessions do not.
+- **Training log.** Station weights, splits, RPE and how it felt: what the watch does not record.
+- **Workout pages.** A stopwatch with round laps, rest timer, technique cues, a movement diagram per exercise, and a result block to copy into the log.
+- **Calendar push.** Structured workouts can be sent to intervals.icu and from there to your watch.
+
+## Requirements
+
+- [Claude Code](https://claude.com/claude-code) (terminal, desktop, web or mobile)
+- Node.js 20.12+ (no npm dependencies)
+- Optional: a Garmin or other watch synced to intervals.icu
+- Optional: Playwright with Chromium, only for `npm run shot` (checking new exercise diagrams)
+- Optional: Claude's artifacts tools, for publishing workout pages to a stable link. Without them, open the generated HTML file directly.
+
+## Quick start
+
+1. Click **Use this template** on GitHub and create your own repository. Make it **private**: it will hold your health and training data.
+2. Clone it and open it in Claude Code (or start a Claude Code session on it from the web or the mobile app).
+3. Run `/setup`. The coach asks about your race, schedule, equipment, running, stations, injuries and preferences, then writes your profile, macrocycle and first week.
+4. Optional, connect intervals.icu:
+   - In intervals.icu, connect Garmin (Settings → Connections) and enable syncing of activities, wellness and "Upload planned workouts".
+   - Locally: `cp .env.example .env` and paste the API key from Settings → Developer Settings.
+   - In Claude Code on the web: add `INTERVALS_API_KEY` to the cloud environment's settings instead of the repository.
+   - Check: `npm run wellness -- 7`
+
+## Commands
+
+| Command | When |
+|---|---|
+| `/setup` | Once, at the start: profile, macrocycle, first week |
+| `/checkin` | Before training: readiness → today's workout |
+| `/log` | After training: record what you did |
+| `/adjust` | Missed, moved, got sick, plans changed |
+| `/weekly-review` | End of the week: summary + next week |
+| `/page` | Build and publish the page for a workout |
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `CLAUDE.md` | The coach: rules for planning, readiness, pain, progression, variety |
+| `.claude/commands/` | Slash commands |
+| `templates/` | Blank personal files used by `/setup` |
+| `athlete/profile.md` | Your profile (created by `/setup`) |
+| `plan/` | Macrocycle, current week, archive, workouts to push |
+| `log/` | Training log, one file per month |
+| `benchmarks.md` | Tests and records (created by `/setup`) |
+| `library/` | Workout and exercise libraries |
+| `workouts/` | Page template, the day's data and built pages |
+| `scripts/` | intervals.icu client, page builder, screenshot check |
+
+## Getting updates
+
+Your personal files (`athlete/`, `plan/`, `log/`, `benchmarks.md`, `coach.json`) do not exist in this template, so pulling updates does not touch them:
+
+```bash
+git remote add upstream https://github.com/vladchebotarev/ai-hyrox-coach.git
+```
+
+```bash
+git pull upstream main --allow-unrelated-histories
+```
+
+The libraries in `library/` grow in your copy as the coach adds variants, so they may need a merge.
+
+## Disclaimer
+
+This is not medical advice. The coach is a language model following written rules; it can be wrong. Listen to your body, and see a doctor or physiotherapist about pain or injury.
+
+## License
+
+[MIT](LICENSE)

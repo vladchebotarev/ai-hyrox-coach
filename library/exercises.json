@@ -1,0 +1,75 @@
+{
+  "row": {
+    "name": "Rowing",
+    "prop": "row",
+    "A": [[102,90],[80,128],[100,104],[120,128],[100,104],[120,128],[116,106],[130,118],[116,106],[130,118]],
+    "B": [[52,86],[58,128],[89,126],[120,128],[89,126],[120,128],[42,104],[60,108],[42,104],[60,108]],
+    "cues": ["Order: legs, then body, then arms. Reverse it on the way back", "Flat back, hinge from the hips", "Steady rate of 24–26 strokes per minute"],
+    "err": "pulling with the arms before the legs have straightened",
+    "q": "rowing machine technique"
+  },
+  "goblet": {
+    "name": "Goblet squat",
+    "prop": "goblet",
+    "A": [[100,46],[100,90],[101,120],[100,150],[101,120],[100,150],[108,64],[104,52],[108,64],[104,52]],
+    "B": [[95,76],[82,120],[108,122],[100,150],[112,121],[103,150],[104,93],[101,79],[104,93],[101,79]],
+    "cues": ["Kettlebell at the chest, elbows pointing down", "Sit between the knees, heels on the floor", "Knees track over the toes, do not let them cave in"],
+    "err": "rounded lower back at the bottom",
+    "q": "kettlebell goblet squat technique"
+  },
+  "pushup": {
+    "name": "Push-ups",
+    "prop": "floor",
+    "A": [[150,110],[100,128],[70,138],[40,148],[70,138],[40,148],[150,130],[150,150],[150,130],[150,150]],
+    "B": [[152,135],[100,141],[70,145],[40,148],[70,145],[40,148],[133,141],[150,150],[133,141],[150,150]],
+    "cues": ["Body straight from heels to head, abs and glutes tight", "Elbows at about 45° to the body", "Chest almost touches the floor"],
+    "err": "sagging hips",
+    "q": "push up proper form"
+  },
+  "carry": {
+    "name": "Farmers carry",
+    "prop": "carry",
+    "A": [[100,46],[100,90],[92,119],[86,148],[108,118],[114,148],[99,66],[98,86],[101,66],[102,86]],
+    "B": [[100,47],[100,91],[108,118],[114,148],[92,119],[86,148],[99,66],[98,86],[101,66],[102,86]],
+    "cues": ["Shoulders down and back, torso upright", "Short, quick steps", "Firm grip, the kettlebells do not hit the legs"],
+    "err": "leaning forward or to the side",
+    "q": "farmers carry technique hyrox"
+  },
+  "kbrow": {
+    "name": "Bent-over kettlebell row",
+    "prop": "kbrow",
+    "A": [[118,82],[72,96],[82,122],[80,150],[62,123],[54,150],[126,99],[132,114],[117,102],[116,122]],
+    "B": [[118,82],[72,96],[82,122],[80,150],[62,123],[54,150],[126,99],[132,114],[100,76],[100,96]],
+    "cues": ["Free hand on the bench, flat back", "Pull the elbow toward the hip, not the shoulder toward the ear", "Pause for 1 s at the top"],
+    "err": "rotating the torso with the kettlebell",
+    "q": "single arm kettlebell row form"
+  },
+  "pullup": {
+    "name": "Pull-ups",
+    "prop": "bar",
+    "hx": 6,
+    "A": [[100,54],[100,99],[103,127],[99,155],[97,127],[95,155],[100,34],[100,14],[100,34],[100,14]],
+    "B": [[98,26],[98,71],[101,100],[97,127],[95,100],[92,127],[114,30],[100,14],[114,30],[100,14]],
+    "cues": ["From the hang, set the shoulder blades down first", "Chin above the bar", "Lower under control, 2 s"],
+    "err": "swinging and kicking the legs",
+    "q": "pull up proper form"
+  },
+  "press": {
+    "name": "Seated dumbbell press",
+    "prop": "bench",
+    "A": [[92,66],[92,110],[120,110],[122,148],[118,111],[118,148],[99,84],[97,66],[99,84],[97,66]],
+    "B": [[92,66],[92,110],[120,110],[122,148],[118,111],[118,148],[94,47],[93,28],[94,47],[93,28]],
+    "cues": ["Back against the bench, abs tight", "From the shoulders up, arms straight overhead", "Do not clash the dumbbells"],
+    "err": "arching the lower back",
+    "q": "seated dumbbell shoulder press form"
+  },
+  "facepull": {
+    "name": "Face pulls",
+    "prop": "cable",
+    "A": [[88,46],[88,90],[96,120],[102,150],[80,120],[74,150],[107,50],[126,52],[107,50],[126,52]],
+    "B": [[88,46],[88,90],[96,120],[102,150],[80,120],[74,150],[70,38],[89,34],[70,38],[89,34]],
+    "cues": ["Pulley at eye level, rope with an overhand grip", "Pull toward the face, spreading the rope ends, elbows high", "Squeeze the shoulder blades and hold for a second"],
+    "err": "pulling with the torso instead of the arms",
+    "q": "face pull cable technique"
+  }
+}
