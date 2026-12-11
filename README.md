@@ -2,6 +2,9 @@
 
 A personal Hyrox coach that runs inside [Claude Code](https://claude.com/claude-code). It keeps your training plan in plain Markdown files, adapts it to your readiness, missed sessions and progress, reads your Garmin data through [intervals.icu](https://intervals.icu), and turns each workout into a phone-friendly page with a stopwatch and animated exercise diagrams.
 
+> [!NOTE]
+> This is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by HYROX, Anthropic, Garmin or intervals.icu. "HYROX" is a trademark of its owner and is used here only to describe the race this project helps you train for.
+
 There is no app and no server: the "coach" is the set of rules in `CLAUDE.md`, a few slash commands, and your own files in a Git repository.
 
 ## What it does
@@ -80,7 +83,10 @@ The libraries in `library/` grow in your copy as the coach adds variants, so the
 
 ## Disclaimer
 
-This is not medical advice. The coach is a language model following written rules; it can be wrong. Listen to your body, and see a doctor or physiotherapist about pain or injury.
+- **Not medical advice.** The coach is a language model following written rules; it can be wrong. Check with a doctor before starting a new training program, especially with an injury or a health condition, and see a doctor or physiotherapist about pain. Listen to your body.
+- **Train at your own risk.** You are responsible for how you use the plans and workouts, and for using equipment safely.
+- **Not official.** Not affiliated with, endorsed by, or sponsored by HYROX, Anthropic, Garmin or intervals.icu. All trademarks belong to their owners. Race formats and standards change: check the official rules for your event.
+- **Your data.** Your profile, log and health data stay in your own repository. Keep it private.
 
 ## License
 
